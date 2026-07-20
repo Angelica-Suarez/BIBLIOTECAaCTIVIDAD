@@ -1,0 +1,115 @@
+DROP DATABASE IF EXISTS libreria;
+CREATE DATABASE libreria;
+USE libreria;
+
+-- ==========================
+-- TABLA AUTOR
+-- ==========================
+CREATE TABLE Autor (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    Nombre VARCHAR(100) NOT NULL
+);
+
+-- ==========================
+-- TABLA CATEGORIA
+-- ==========================
+CREATE TABLE Categoria (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    Nombre VARCHAR(100) NOT NULL
+);
+
+-- ==========================
+-- TABLA LIBRO
+-- ==========================
+CREATE TABLE Libro (
+    Id INT AUTO_INCREMENT PRIMARY KEY,
+    Titulo VARCHAR(150) NOT NULL,
+    Descripcion VARCHAR(500),
+    IdAutor INT NOT NULL,
+    IdCategoria INT NOT NULL,
+
+    CONSTRAINT FK_Libro_Autor
+        FOREIGN KEY (IdAutor)
+        REFERENCES Autor(Id),
+
+    CONSTRAINT FK_Libro_Categoria
+        FOREIGN KEY (IdCategoria)
+        REFERENCES Categoria(Id)
+);
+
+-- ==================================
+-- DATOS DE PRUEBA
+-- ==================================
+
+INSERT INTO Autor (Nombre) VALUES
+('Gabriel García Márquez'),
+('Mario Vargas Llosa'),
+('J.K. Rowling'),
+('Paulo Coelho'),
+('George Orwell'),
+('Stephen King'),
+('Julio Verne'),
+('Isabel Allende'),
+('Dan Brown'),
+('Miguel de Cervantes');
+
+INSERT INTO Categoria (Nombre) VALUES
+('Novela'),
+('Fantasía'),
+('Ciencia Ficción'),
+('Drama'),
+('Historia'),
+('Terror'),
+('Aventura'),
+('Romance'),
+('Educación'),
+('Tecnología');
+
+INSERT INTO Libro (Titulo,Descripcion,IdAutor,IdCategoria) VALUES
+('Cien años de soledad',
+'Novela del realismo mágico',
+1,1),
+
+('El amor en los tiempos del cólera',
+'Historia de amor',
+1,8),
+
+('La ciudad y los perros',
+'Novela peruana',
+2,1),
+
+('Harry Potter y la piedra filosofal',
+'Primer libro de Harry Potter',
+3,2),
+
+('Harry Potter y la cámara secreta',
+'Segundo libro de Harry Potter',
+3,2),
+
+('El alquimista',
+'Novela filosófica',
+4,1),
+
+('1984',
+'Novela distópica',
+5,3),
+
+('It',
+'Novela de terror',
+6,6),
+
+('Viaje al centro de la Tierra',
+'Novela de aventuras',
+7,7),
+
+('La casa de los espíritus',
+'Novela chilena',
+8,1),
+
+('El código Da Vinci',
+'Novela de misterio',
+9,5),
+
+('Don Quijote de la Mancha',
+'Obra clásica española',
+10,1);

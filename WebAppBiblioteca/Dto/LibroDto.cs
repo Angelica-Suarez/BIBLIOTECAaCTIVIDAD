@@ -1,0 +1,13 @@
+﻿namespace WebAppBiblioteca.Dto
+{
+    public class LibroDto
+    {
+        public Int64 Id { get; set; }
+        public string Titulo { get; set; }
+        public string Descripcion { get; set; }
+        public Int64 IdAutor { get; set; }
+        public Int64 IdCategoria { get; set; }
+        public string? NombreAutor { get; set; }
+        public string? NombreCategoria { get; set; }
+    }
+}

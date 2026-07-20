@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca - Panel de Prueba API</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+    <div class="container my-5">
+        <h1 class="mb-4 text-center">Panel de Prueba - API Biblioteca</h1>
+        <p class="text-center text-muted">Cambia BASE_URL en el script si tu API corre en otro puerto (revisa Properties/launchSettings.json)</p>
+
+        <div id="globalAlert" class="alert d-none" role="alert"></div>
+
+        <div class="row g-4">
+            <!-- Autor -->
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="card-title mb-0">Autor</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="authorForm" class="mb-3">
+                            <input type="hidden" id="authorId">
+                            <div class="mb-2">
+                                <label class="form-label">Nombre</label>
+                                <input type="text" class="form-control" id="authorName" required placeholder="Ej: Gabriel Garcia Marquez">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Guardar Autor</button>
+                        </form>
+                        <button class="btn btn-outline-secondary btn-sm w-100 mb-2" onclick="listarAutores()">Listar Autores</button>
+                        <ul id="autorList" class="list-group"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categoria -->
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h4 class="card-title mb-0">Categoría</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="categoryForm" class="mb-3">
+                            <input type="hidden" id="categoryId">
+                            <div class="mb-2">
+                                <label class="form-label">Nombre</label>
+                                <input type="text" class="form-control" id="categoryName" required placeholder="Ej: Novela">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">Guardar Categoría</button>
+                        </form>
+                        <button class="btn btn-outline-secondary btn-sm w-100 mb-2" onclick="listarCategorias()">Listar Categorías</button>
+                        <ul id="categoriaList" class="list-group"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Libro -->
+            <div class="col-12">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white">
+                        <h4 class="card-title mb-0">Libro</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="bookForm">
+                            <input type="hidden" id="bookId">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Título</label>
+                                    <input type="text" class="form-control" id="bookTitle" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Id Autor</label>
+                                    <input type="number" class="form-control" id="bookAuthorId" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Id Categoría</label>
+                                    <input type="number" class="form-control" id="bookCategoryId" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Descripción</label>
+                                <textarea class="form-control" id="bookDesc" rows="2"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-dark w-100 mt-2">Guardar Libro</button>
+                        </form>
+                        <button class="btn btn-outline-secondary btn-sm w-100 mt-3 mb-2" onclick="listarLibros()">Listar Libros</button>
+                        <ul id="libroList" class="list-group"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Ajusta el puerto según Properties/launchSettings.json de tu proyecto
+        const BASE_URL = "https://localhost:7260";
+
+        function showAlert(message, isSuccess) {
+            const alertBox = $('#globalAlert');
+            alertBox.removeClass('d-none alert-success alert-danger');
+            alertBox.addClass(isSuccess ? 'alert-success' : 'alert-danger');
+            alertBox.text(message);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        $(document).ready(function () {
+
+            // --- AUTOR: crear o modificar ---
+            $('#authorForm').on('submit', function (e) {
+                e.preventDefault();
+                const id = $('#authorId').val();
+                const payload = { nombre: $('#authorName').val().trim() };
+                let url = `${BASE_URL}/api/Author/CrearAutor`;
+                let type = 'POST';
+                if (id) {
+                    payload.id = parseInt(id, 10);
+                    url = `${BASE_URL}/api/Author/ModificarAutor`;
+                    type = 'PUT';
+                }
+                $.ajax({
+                    url, type, contentType: 'application/json', data: JSON.stringify(payload),
+                    success: function () {
+                        showAlert('Autor guardado correctamente', true);
+                        $('#authorForm')[0].reset();
+                        $('#authorId').val('');
+                        listarAutores();
+                    },
+                    error: function (xhr, status, error) {
+                        showAlert(`Error al guardar Autor: ${xhr.responseText || error}`, false);
+                    }
+                });
+            });
+
+            // --- CATEGORIA: crear o modificar ---
+            $('#categoryForm').on('submit', function (e) {
+                e.preventDefault();
+                const id = $('#categoryId').val();
+                const payload = { nombre: $('#categoryName').val().trim() };
+                let url = `${BASE_URL}/api/Categoria/CrearCategoria`;
+                let type = 'POST';
+                if (id) {
+                    payload.id = parseInt(id, 10);
+                    url = `${BASE_URL}/api/Categoria/ModificarCategoria`;
+                    type = 'PUT';
+                }
+                $.ajax({
+                    url, type, contentType: 'application/json', data: JSON.stringify(payload),
+                    success: function () {
+                        showAlert('Categoría guardada correctamente', true);
+                        $('#categoryForm')[0].reset();
+                        $('#categoryId').val('');
+                        listarCategorias();
+                    },
+                    error: function (xhr, status, error) {
+                        showAlert(`Error al guardar Categoría: ${xhr.responseText || error}`, false);
+                    }
+                });
+            });
+
+            // --- LIBRO: crear o modificar ---
+            $('#bookForm').on('submit', function (e) {
+                e.preventDefault();
+                const id = $('#bookId').val();
+                const payload = {
+                    titulo: $('#bookTitle').val().trim(),
+                    descripcion: $('#bookDesc').val().trim(),
+                    idAutor: parseInt($('#bookAuthorId').val(), 10),
+                    idCategoria: parseInt($('#bookCategoryId').val(), 10)
+                };
+                let url = `${BASE_URL}/api/Libro/CrearLibro`;
+                let type = 'POST';
+                if (id) {
+                    payload.id = parseInt(id, 10);
+                    url = `${BASE_URL}/api/Libro/ModificarLibro`;
+                    type = 'PUT';
+                }
+                $.ajax({
+                    url, type, contentType: 'application/json', data: JSON.stringify(payload),
+                    success: function () {
+                        showAlert('Libro guardado correctamente', true);
+                        $('#bookForm')[0].reset();
+                        $('#bookId').val('');
+                        listarLibros();
+                    },
+                    error: function (xhr, status, error) {
+                        showAlert(`Error al guardar Libro: ${xhr.responseText || error}`, false);
+                    }
+                });
+            });
+        });
+
+        function listarAutores() {
+            $.get(`${BASE_URL}/api/Author/ListarAutores`, function (resp) {
+                const $list = $('#autorList').empty();
+                (resp.value || []).forEach(a => {
+                    $list.append(`<li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${a.id} - ${a.nombre}
+                        <button class="btn btn-sm btn-outline-primary" onclick="editarAutor(${a.id}, '${a.nombre}')">Editar</button>
+                    </li>`);
+                });
+            });
+        }
+
+        function editarAutor(id, nombre) {
+            $('#authorId').val(id);
+            $('#authorName').val(nombre);
+        }
+
+        function listarCategorias() {
+            $.get(`${BASE_URL}/api/Categoria/ListarCategorias`, function (resp) {
+                const $list = $('#categoriaList').empty();
+                (resp.value || []).forEach(c => {
+                    $list.append(`<li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${c.id} - ${c.nombre}
+                        <button class="btn btn-sm btn-outline-success" onclick="editarCategoria(${c.id}, '${c.nombre}')">Editar</button>
+                    </li>`);
+                });
+            });
+        }
+
+        function editarCategoria(id, nombre) {
+            $('#categoryId').val(id);
+            $('#categoryName').val(nombre);
+        }
+
+        function listarLibros() {
+            $.get(`${BASE_URL}/api/Libro/ListarLibros`, function (resp) {
+                const $list = $('#libroList').empty();
+                (resp.value || []).forEach(l => {
+                    $list.append(`<li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${l.id} - ${l.titulo} (Autor: ${l.nombreAutor}, Categoría: ${l.nombreCategoria})
+                        <button class="btn btn-sm btn-outline-dark" onclick='editarLibro(${JSON.stringify(l)})'>Editar</button>
+                    </li>`);
+                });
+            });
+        }
+
+        function editarLibro(libro) {
+            $('#bookId').val(libro.id);
+            $('#bookTitle').val(libro.titulo);
+            $('#bookDesc').val(libro.descripcion);
+            $('#bookAuthorId').val(libro.idAutor);
+            $('#bookCategoryId').val(libro.idCategoria);
+        }
+    </script>
+</body>
+</html>
